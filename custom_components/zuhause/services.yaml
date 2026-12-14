@@ -1,0 +1,58 @@
+set_notice:
+  fields:
+    text:
+      required: true
+      example: "Router restarts, back in 5 minutes"
+      selector:
+        text:
+          multiline: true
+    hours:
+      selector:
+        number:
+          min: 1
+          max: 168
+          unit_of_measurement: h
+          mode: box
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: zuhause
+
+clear_notice:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: zuhause
+
+resolve_report:
+  fields:
+    report_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    note:
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: zuhause
+
+reopen_report:
+  fields:
+    report_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    note:
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: zuhause

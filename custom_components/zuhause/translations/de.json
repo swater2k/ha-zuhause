@@ -1,0 +1,207 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Läuft’s?",
+        "description": "Home Assistant mit einem Code aus der App an die Haus-API von Läuft’s? koppeln.",
+        "data": {
+          "url": "Adresse der Haus-API",
+          "code": "Kopplungscode",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "Adresse der Haus-API von Läuft’s?, zum Beispiel {example_url}.",
+          "code": "In der App Läuft’s?: Geräte (Admin) → Gerät koppeln → Home Assistant → Code erzeugen. Gilt 10 Minuten.",
+          "verify_ssl": "Nur bei selbst signierten Zertifikaten ausschalten."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neu koppeln",
+        "description": "Die Sitzung bei {url} ist beendet, zum Beispiel weil sie in der App abgemeldet wurde. Erzeuge in der App einen neuen Code für Home Assistant und gib ihn hier ein.",
+        "data": {
+          "code": "Kopplungscode"
+        },
+        "data_description": {
+          "code": "In der App Läuft’s?: Geräte (Admin) → Gerät koppeln → Home Assistant → Code erzeugen. Gilt 10 Minuten."
+        }
+      },
+      "reconfigure": {
+        "title": "Läuft’s?",
+        "description": "Adresse ändern. Dafür ist ein neuer Kopplungscode nötig.",
+        "data": {
+          "url": "Adresse der Haus-API",
+          "code": "Kopplungscode",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "Adresse der Haus-API von Läuft’s?, zum Beispiel {example_url}.",
+          "code": "In der App Läuft’s?: Geräte (Admin) → Gerät koppeln → Home Assistant → Code erzeugen. Gilt 10 Minuten.",
+          "verify_ssl": "Nur bei selbst signierten Zertifikaten ausschalten."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Haus-API nicht erreichbar.",
+      "invalid_code": "Der Code stimmt nicht oder ist abgelaufen.",
+      "too_many_attempts": "Zu viele falsche Codes. Das Koppeln ist für 10 Minuten gesperrt.",
+      "wrong_role": "Dieser Code ist für ein Gerät. Wähle beim Erzeugen in der App „Home Assistant“.",
+      "invalid_response": "Unerwartete Antwort der Haus-API.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Diese Haus-API ist schon eingerichtet.",
+      "reauth_successful": "Neu gekoppelt.",
+      "reconfigure_successful": "Einstellungen gespeichert.",
+      "different_instance": "Die Adresse gehört zu einer anderen Haus-API."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Läuft’s?",
+        "data": {
+          "scan_interval": "Abfrageintervall"
+        },
+        "data_description": {
+          "scan_interval": "Wie oft die Haus-API abgefragt wird."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "problem": {
+        "name": "Störung"
+      },
+      "notice_active": {
+        "name": "Hinweis aktiv"
+      },
+      "monitoring": {
+        "name": "Überwachung"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "gruen": "Läuft",
+          "gelb": "Klappt nicht überall",
+          "rot": "Geht gerade nicht",
+          "unbekannt": "Unbekannt"
+        }
+      },
+      "category": {
+        "state": {
+          "gruen": "Läuft",
+          "gelb": "Klappt nicht überall",
+          "rot": "Geht gerade nicht",
+          "unbekannt": "Unbekannt"
+        }
+      },
+      "notice": {
+        "name": "Hinweis"
+      },
+      "open_reports": {
+        "name": "Offene Meldungen"
+      },
+      "tips_helped": {
+        "name": "Tipps geholfen"
+      },
+      "tips_not_helped": {
+        "name": "Tipps nicht geholfen"
+      },
+      "version": {
+        "name": "Haus-API-Version"
+      }
+    }
+  },
+  "services": {
+    "set_notice": {
+      "name": "Hinweis setzen",
+      "description": "Zeigt der Familie einen Hinweis in der App. Hat Vorrang vor dem automatischen Hinweis.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Höchstens 200 Zeichen."
+        },
+        "hours": {
+          "name": "Gültig für",
+          "description": "Stunden, bis der Hinweis verschwindet. Leer: bis er gelöscht wird."
+        },
+        "config_entry_id": {
+          "name": "Eintrag",
+          "description": "Nur nötig, wenn mehrere Haus-APIs eingerichtet sind."
+        }
+      }
+    },
+    "clear_notice": {
+      "name": "Hinweis löschen",
+      "description": "Entfernt den aktuellen Hinweis, von Hand gesetzt oder automatisch.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Eintrag",
+          "description": "Nur nötig, wenn mehrere Haus-APIs eingerichtet sind."
+        }
+      }
+    },
+    "resolve_report": {
+      "name": "Meldung erledigen",
+      "description": "Markiert eine Meldung als erledigt.",
+      "fields": {
+        "report_id": {
+          "name": "Meldungs-ID",
+          "description": "ID der Meldung, wie im Attribut bzw. Ereignis report_id."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Optionale Notiz, sichtbar in der App."
+        },
+        "config_entry_id": {
+          "name": "Eintrag",
+          "description": "Nur nötig, wenn mehrere Haus-APIs eingerichtet sind."
+        }
+      }
+    },
+    "reopen_report": {
+      "name": "Meldung wieder öffnen",
+      "description": "Setzt eine erledigte Meldung wieder auf offen.",
+      "fields": {
+        "report_id": {
+          "name": "Meldungs-ID",
+          "description": "ID der Meldung, wie im Attribut bzw. Ereignis report_id."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Optionale Notiz, sichtbar in der App."
+        },
+        "config_entry_id": {
+          "name": "Eintrag",
+          "description": "Nur nötig, wenn mehrere Haus-APIs eingerichtet sind."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "session_ended": {
+      "message": "Die Sitzung bei der Haus-API ist beendet. Home Assistant bitte neu koppeln."
+    },
+    "update_failed": {
+      "message": "Fehler der Haus-API: {error}"
+    },
+    "not_loaded": {
+      "message": "Kein Läuft’s?-Eintrag ist geladen."
+    },
+    "choose_entry": {
+      "message": "Mehrere Haus-APIs sind eingerichtet. Bitte den Eintrag wählen."
+    },
+    "report_not_found": {
+      "message": "Meldung {report_id} gibt es nicht."
+    },
+    "forbidden": {
+      "message": "Die Haus-API erlaubt das Home Assistant nicht."
+    },
+    "rejected": {
+      "message": "Die Haus-API hat die Anfrage abgelehnt: {error}"
+    }
+  }
+}

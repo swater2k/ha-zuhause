@@ -1,0 +1,61 @@
+{
+  "entity": {
+    "sensor": {
+      "status": {
+        "default": "mdi:traffic-light",
+        "state": {
+          "gruen": "mdi:check-circle",
+          "gelb": "mdi:alert",
+          "rot": "mdi:close-octagon",
+          "unbekannt": "mdi:help-circle"
+        }
+      },
+      "category": {
+        "default": "mdi:traffic-light",
+        "state": {
+          "gruen": "mdi:check-circle",
+          "gelb": "mdi:alert",
+          "rot": "mdi:close-octagon",
+          "unbekannt": "mdi:help-circle"
+        }
+      },
+      "notice": {
+        "default": "mdi:bullhorn"
+      },
+      "open_reports": {
+        "default": "mdi:message-alert"
+      },
+      "tips_helped": {
+        "default": "mdi:thumb-up"
+      },
+      "tips_not_helped": {
+        "default": "mdi:thumb-down"
+      },
+      "version": {
+        "default": "mdi:information-outline"
+      }
+    },
+    "binary_sensor": {
+      "notice_active": {
+        "default": "mdi:bullhorn-outline",
+        "state": {
+          "on": "mdi:bullhorn"
+        }
+      }
+    }
+  },
+  "services": {
+    "set_notice": {
+      "service": "mdi:bullhorn"
+    },
+    "clear_notice": {
+      "service": "mdi:bullhorn-outline"
+    },
+    "resolve_report": {
+      "service": "mdi:check"
+    },
+    "reopen_report": {
+      "service": "mdi:restore"
+    }
+  }
+}

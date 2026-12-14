@@ -1,0 +1,207 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Läuft’s?",
+        "description": "Pair Home Assistant with the Läuft’s? house API using a code from the app.",
+        "data": {
+          "url": "House API URL",
+          "code": "Pairing code",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "Address of the Läuft’s? house API, for example {example_url}.",
+          "code": "In the Läuft’s? app: Geräte (Admin) → Gerät koppeln → Home Assistant → Code erzeugen. Valid for 10 minutes.",
+          "verify_ssl": "Turn off only for self-signed certificates."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Pair again",
+        "description": "The session at {url} has ended, for example because it was signed out in the app. Create a new code for Home Assistant in the app and enter it here.",
+        "data": {
+          "code": "Pairing code"
+        },
+        "data_description": {
+          "code": "In the Läuft’s? app: Geräte (Admin) → Gerät koppeln → Home Assistant → Code erzeugen. Valid for 10 minutes."
+        }
+      },
+      "reconfigure": {
+        "title": "Läuft’s?",
+        "description": "Change the address. A new pairing code is needed.",
+        "data": {
+          "url": "House API URL",
+          "code": "Pairing code",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "Address of the Läuft’s? house API, for example {example_url}.",
+          "code": "In the Läuft’s? app: Geräte (Admin) → Gerät koppeln → Home Assistant → Code erzeugen. Valid for 10 minutes.",
+          "verify_ssl": "Turn off only for self-signed certificates."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "House API not reachable.",
+      "invalid_code": "The code is wrong or has expired.",
+      "too_many_attempts": "Too many wrong codes. Pairing is locked for 10 minutes.",
+      "wrong_role": "This code is for a device. In the app, choose Home Assistant when creating the code.",
+      "invalid_response": "Unexpected answer from the house API.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This house API is already set up.",
+      "reauth_successful": "Paired again.",
+      "reconfigure_successful": "Settings saved.",
+      "different_instance": "The address belongs to a different house API."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Läuft’s?",
+        "data": {
+          "scan_interval": "Polling interval"
+        },
+        "data_description": {
+          "scan_interval": "How often the house API is queried."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "problem": {
+        "name": "Problem"
+      },
+      "notice_active": {
+        "name": "Notice active"
+      },
+      "monitoring": {
+        "name": "Monitoring"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "gruen": "Working",
+          "gelb": "Partly working",
+          "rot": "Not working",
+          "unbekannt": "Unknown"
+        }
+      },
+      "category": {
+        "state": {
+          "gruen": "Working",
+          "gelb": "Partly working",
+          "rot": "Not working",
+          "unbekannt": "Unknown"
+        }
+      },
+      "notice": {
+        "name": "Notice"
+      },
+      "open_reports": {
+        "name": "Open reports"
+      },
+      "tips_helped": {
+        "name": "Tips helped"
+      },
+      "tips_not_helped": {
+        "name": "Tips did not help"
+      },
+      "version": {
+        "name": "House API version"
+      }
+    }
+  },
+  "services": {
+    "set_notice": {
+      "name": "Set notice",
+      "description": "Shows a notice to the family in the app. Takes precedence over the automatic notice.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Up to 200 characters."
+        },
+        "hours": {
+          "name": "Valid for",
+          "description": "Hours until the notice disappears. Empty: until it is cleared."
+        },
+        "config_entry_id": {
+          "name": "Entry",
+          "description": "Only needed if more than one house API is set up."
+        }
+      }
+    },
+    "clear_notice": {
+      "name": "Clear notice",
+      "description": "Removes the current notice, manual or automatic.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entry",
+          "description": "Only needed if more than one house API is set up."
+        }
+      }
+    },
+    "resolve_report": {
+      "name": "Resolve report",
+      "description": "Marks a report as resolved.",
+      "fields": {
+        "report_id": {
+          "name": "Report ID",
+          "description": "ID of the report, as in the report_id attribute or event data."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional note, visible in the app."
+        },
+        "config_entry_id": {
+          "name": "Entry",
+          "description": "Only needed if more than one house API is set up."
+        }
+      }
+    },
+    "reopen_report": {
+      "name": "Reopen report",
+      "description": "Sets a resolved report back to open.",
+      "fields": {
+        "report_id": {
+          "name": "Report ID",
+          "description": "ID of the report, as in the report_id attribute or event data."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional note, visible in the app."
+        },
+        "config_entry_id": {
+          "name": "Entry",
+          "description": "Only needed if more than one house API is set up."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "session_ended": {
+      "message": "The session at the house API has ended. Pair Home Assistant again."
+    },
+    "update_failed": {
+      "message": "House API error: {error}"
+    },
+    "not_loaded": {
+      "message": "No Läuft’s? entry is loaded."
+    },
+    "choose_entry": {
+      "message": "Several house APIs are set up. Choose the entry."
+    },
+    "report_not_found": {
+      "message": "Report {report_id} does not exist."
+    },
+    "forbidden": {
+      "message": "The house API does not allow this for Home Assistant."
+    },
+    "rejected": {
+      "message": "The house API rejected the request: {error}"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "domain": "zuhause",
+  "name": "Läuft’s?",
+  "codeowners": ["@swater2k"],
+  "config_flow": true,
+  "documentation": "https://github.com/swater2k/ha-zuhause",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/swater2k/ha-zuhause/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
