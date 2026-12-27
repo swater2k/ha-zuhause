@@ -1,5 +1,3 @@
-"""Pytest-Setup mit einer nachgebauten Haus-API."""
-
 from __future__ import annotations
 
 from http import HTTPStatus
@@ -46,8 +44,6 @@ def meldung(mid: int, kategorie: str = "musik", text: str = "leise") -> dict[str
 
 
 class FakeHausApi:
-    """Zustand und Regeln der Haus-API, soweit die Integration sie braucht."""
-
     def __init__(self, aioclient_mock: AiohttpClientMocker) -> None:
         self.mock = aioclient_mock
         self.status = status_gruen()
@@ -80,7 +76,6 @@ class FakeHausApi:
         return AiohttpClientMockResponse(method, url, status=HTTPStatus(status), json=json)
 
     def invalidate_access(self) -> None:
-        """Simuliert ein abgelaufenes Zugriffs-Token."""
         self.access = "abgelaufen"
 
     async def handle(self, method: str, url: YURL, data: Any) -> AiohttpClientMockResponse:

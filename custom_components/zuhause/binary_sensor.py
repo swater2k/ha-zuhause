@@ -1,5 +1,3 @@
-"""Binärsensoren: Störung, Hinweis aktiv, Monitoring erreichbar."""
-
 from __future__ import annotations
 
 from collections.abc import Callable

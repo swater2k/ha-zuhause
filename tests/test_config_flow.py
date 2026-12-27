@@ -1,5 +1,3 @@
-"""Einrichtung mit Kopplungscode, neu koppeln, ändern, Optionen."""
-
 from __future__ import annotations
 
 from homeassistant import config_entries
@@ -19,7 +17,7 @@ async def test_koppeln(hass, api):
     result = await hass.config_entries.flow.async_configure(result["flow_id"], EINGABE)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Läuft’s?"
-    # Das Token aus der Kopplung; die Einrichtung danach erneuert es schon wieder.
+    # Die Einrichtung erneuert das Token aus der Kopplung sofort.
     assert result["data"] == {"url": URL, "verify_ssl": True, "refresh_token": "erneuerung-1"}
     assert result["result"].unique_id == URL
     await hass.async_block_till_done()

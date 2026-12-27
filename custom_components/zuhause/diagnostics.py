@@ -1,4 +1,4 @@
-"""Diagnose-Download. Namen und Texte der Familie bleiben draußen."""
+"""Der Download enthält keine Namen und keine Texte der Familie."""
 
 from __future__ import annotations
 

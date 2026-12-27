@@ -17,7 +17,7 @@
       },
       "reauth_confirm": {
         "title": "Neu koppeln",
-        "description": "Die Sitzung bei {url} ist beendet, zum Beispiel weil sie in der App abgemeldet wurde. Erzeuge in der App einen neuen Code für Home Assistant und gib ihn hier ein.",
+        "description": "Die Sitzung bei {url} ist beendet, zum Beispiel durch eine Abmeldung in der App. Erzeuge in der App einen neuen Code für Home Assistant und gib ihn hier ein.",
         "data": {
           "code": "Kopplungscode"
         },
@@ -63,7 +63,7 @@
           "scan_interval": "Abfrageintervall"
         },
         "data_description": {
-          "scan_interval": "Wie oft die Haus-API abgefragt wird."
+          "scan_interval": "Zeit zwischen zwei Abfragen der Haus-API."
         }
       }
     }
@@ -126,7 +126,7 @@
         },
         "hours": {
           "name": "Gültig für",
-          "description": "Stunden, bis der Hinweis verschwindet. Leer: bis er gelöscht wird."
+          "description": "Stunden, bis der Hinweis verschwindet. Leer: Der Hinweis bleibt, bis du ihn löschst."
         },
         "config_entry_id": {
           "name": "Eintrag",

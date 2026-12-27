@@ -1,5 +1,3 @@
-"""Config- und Options-Flow: Anmeldung mit einem Kopplungscode aus der App."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -52,7 +50,7 @@ _LOGGER = logging.getLogger(__name__)
 _URL = TextSelector(TextSelectorConfig(type=TextSelectorType.URL))
 _CODE = TextSelector(TextSelectorConfig(type=TextSelectorType.TEXT))
 
-# Hassfest verbietet URLs in Übersetzungen – das Beispiel kommt als Platzhalter.
+# Hassfest erlaubt keine URLs in Übersetzungen. Deshalb ist das Beispiel ein Platzhalter.
 PLACEHOLDERS = {"example_url": "https://zuhause.example.com"}
 
 
@@ -71,7 +69,7 @@ def _schema(defaults: Mapping[str, Any]) -> vol.Schema:
 async def connect(
     hass: HomeAssistant, url: str, code: str, verify_ssl: bool
 ) -> tuple[dict[str, Any] | None, dict[str, str]]:
-    """Code einlösen und Rolle prüfen. Liefert (Eintragsdaten, Fehler)."""
+    """Liefert (Eintragsdaten, Fehler)."""
     session = async_get_clientsession(hass, verify_ssl=verify_ssl)
     try:
         tokens = await pair(session, url, code, verify_ssl)
@@ -85,7 +83,7 @@ async def connect(
         )
         me = await client.me()
         if me.get("rolle") != ROLE_INTEGRATION:
-            # Code für ein Gerät statt für Home Assistant: Sitzung gleich wieder beenden.
+            # Der Code gilt für ein Gerät, nicht für Home Assistant. Diese Sitzung muss enden.
             await client.logout()
             return None, {"base": "wrong_role"}
     except ZuhauseTooManyAttemptsError:
@@ -107,7 +105,7 @@ async def connect(
 
 
 async def logout_old(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Die bisherige Sitzung beenden, damit in der App keine Leiche stehen bleibt."""
+    """Ohne diesen Schritt bleibt die alte Sitzung in der App sichtbar."""
     verify_ssl = entry.data.get(CONF_VERIFY_SSL, True)
     client = ZuhauseClient(
         async_get_clientsession(hass, verify_ssl=verify_ssl),
@@ -118,7 +116,7 @@ async def logout_old(hass: HomeAssistant, entry: ConfigEntry) -> None:
     try:
         await client.logout()
     except ZuhauseError:
-        _LOGGER.debug("Alte Sitzung ließ sich nicht abmelden", exc_info=True)
+        _LOGGER.debug("Die Abmeldung der alten Sitzung ist fehlgeschlagen", exc_info=True)
 
 
 class ZuhauseConfigFlow(ConfigFlow, domain=DOMAIN):

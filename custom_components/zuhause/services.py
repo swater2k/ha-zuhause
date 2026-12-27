@@ -1,5 +1,3 @@
-"""Aktionen: Hinweis setzen und löschen, Meldungen erledigen oder wieder öffnen."""
-
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
@@ -54,7 +52,7 @@ REPORT_SCHEMA = vol.Schema(
 
 
 def _coordinator(hass: HomeAssistant, call: ServiceCall) -> ZuhauseCoordinator:
-    """Der Eintrag aus dem Aufruf – oder der einzige, wenn es nur einen gibt."""
+    """Ohne Angabe gilt der einzige Eintrag."""
     entries: list[ZuhauseConfigEntry] = [
         e
         for e in hass.config_entries.async_entries(DOMAIN)
@@ -101,7 +99,7 @@ async def _run(
             translation_key="update_failed",
             translation_placeholders={"error": str(err)},
         ) from err
-    # Sofort neu laden statt entprellt, damit die Änderung gleich sichtbar ist.
+    # Ein direkter Abruf zeigt die Änderung sofort.
     await coordinator.async_refresh()
 
 

@@ -1,5 +1,3 @@
-"""Entitäten, Token-Erneuerung, Ereignisse, Aktionen, Entfernen."""
-
 from __future__ import annotations
 
 from datetime import timedelta

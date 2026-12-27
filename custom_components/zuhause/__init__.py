@@ -1,5 +1,3 @@
-"""Läuft’s?-Integration für Home Assistant: die Familien-Ampel aus der Haus-API."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -36,7 +34,6 @@ type ZuhauseConfigEntry = ConfigEntry[ZuhauseRuntimeData]
 def build_client(
     hass: HomeAssistant, entry: ZuhauseConfigEntry | None, data: dict[str, Any]
 ) -> ZuhauseClient:
-    """Client zu den gespeicherten Daten; neue Erneuerungs-Tokens werden sofort gespeichert."""
     verify_ssl = data.get(CONF_VERIFY_SSL, True)
 
     @callback
@@ -76,12 +73,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ZuhauseConfigEntry) -> 
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ZuhauseConfigEntry) -> None:
-    """Sitzung bei der Haus-API beenden, damit sie aus „Geräte (Admin)“ verschwindet."""
+    """Beendet die Sitzung. Sie verschwindet dann aus „Geräte (Admin)“ in der App."""
     try:
         await build_client(hass, None, dict(entry.data)).logout()
     except ZuhauseError as err:
         _LOGGER.warning(
-            "Abmelden bei der Haus-API fehlgeschlagen (%s); die Sitzung kann in der App "
-            "unter „Geräte (Admin)“ entfernt werden",
+            "Die Abmeldung bei der Haus-API ist fehlgeschlagen (%s). Du kannst die Sitzung "
+            "in der App unter „Geräte (Admin)“ entfernen.",
             err,
         )

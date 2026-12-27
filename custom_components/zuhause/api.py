@@ -1,10 +1,8 @@
-"""Asynchroner Client für die Haus-API von Läuft’s?.
+"""Client für die Haus-API von Läuft’s?.
 
-Die Integration meldet sich mit einem Kopplungscode an und bekommt dafür ein
-Zugriffs-Token (15 Minuten) und ein Erneuerungs-Token ohne Ablauf. Das
-Erneuerungs-Token rotiert bei jeder Erneuerung; das neue muss sofort
-gespeichert werden, weil die Haus-API die Sitzung beendet, sobald ein schon
-verbrauchtes Token noch einmal auftaucht.
+Ein Kopplungscode liefert ein Zugriffs-Token (15 Minuten) und ein Erneuerungs-Token ohne Ablauf.
+Bei jeder Erneuerung gibt es ein neues Erneuerungs-Token. Die Integration muss es sofort
+speichern. Die Haus-API beendet die Sitzung, wenn sie ein altes Token noch einmal erhält.
 """
 
 from __future__ import annotations
@@ -19,33 +17,31 @@ from urllib.parse import urlsplit, urlunsplit
 import aiohttp
 
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=20)
-# Zugriffs-Token kurz vor Ablauf erneuern, nicht erst nach einer 401.
+# Sekunden vor dem Ablauf, in denen der Client das Zugriffs-Token erneuert.
 TOKEN_MARGIN = 60
 
 
 class ZuhauseError(Exception):
-    """Basisfehler."""
+    pass
 
 
 class ZuhauseConnectionError(ZuhauseError):
-    """Haus-API nicht erreichbar oder Antwort unbrauchbar."""
+    pass
 
 
 class ZuhauseAuthError(ZuhauseError):
-    """Sitzung beendet oder Erneuerungs-Token ungültig – neu koppeln."""
+    """Die Sitzung ist beendet oder das Token ist ungültig. Eine neue Kopplung ist nötig."""
 
 
 class ZuhausePermissionError(ZuhauseError):
-    """Angemeldet, aber die Rolle darf das nicht (HTTP 403)."""
+    """Die Rolle hat dieses Recht nicht (HTTP 403)."""
 
 
 class ZuhauseNotFoundError(ZuhauseError):
-    """Objekt oder Endpunkt existiert nicht (HTTP 404)."""
+    pass
 
 
 class ZuhauseRequestError(ZuhauseError):
-    """Die Haus-API lehnt die Anfrage ab (HTTP 4xx/5xx)."""
-
     def __init__(self, status: int, detail: str) -> None:
         super().__init__(f"HTTP {status}: {detail}")
         self.status = status
@@ -53,11 +49,11 @@ class ZuhauseRequestError(ZuhauseError):
 
 
 class ZuhauseCodeError(ZuhauseError):
-    """Kopplungscode falsch oder abgelaufen."""
+    pass
 
 
 class ZuhauseTooManyAttemptsError(ZuhauseError):
-    """Kopplung nach zu vielen Fehlversuchen gesperrt."""
+    pass
 
 
 @dataclass(slots=True)
@@ -68,7 +64,7 @@ class Tokens:
 
 
 def normalize_url(url: str) -> str:
-    """``zuhause.example.com/`` → ``https://zuhause.example.com``."""
+    """``zuhause.example.com/`` → ``https://zuhause.example.com``"""
     url = url.strip()
     if "://" not in url:
         url = f"https://{url}"
@@ -89,7 +85,6 @@ async def _detail(resp: aiohttp.ClientResponse) -> str:
 async def pair(
     session: aiohttp.ClientSession, url: str, code: str, verify_ssl: bool = True
 ) -> Tokens:
-    """Löst einen Kopplungscode ein."""
     try:
         async with session.post(
             f"{normalize_url(url)}/api/v1/kopplung",
@@ -107,7 +102,7 @@ async def pair(
     except (aiohttp.ClientError, TimeoutError) as err:
         raise ZuhauseConnectionError(str(err)) from err
     except ValueError as err:
-        raise ZuhauseConnectionError("Antwort ist kein JSON") from err
+        raise ZuhauseConnectionError("Die Antwort ist kein JSON") from err
     return _tokens(data)
 
 
@@ -119,12 +114,10 @@ def _tokens(data: Any) -> Tokens:
             expires_in=int(data.get("expires_in", 900)),
         )
     except (KeyError, TypeError, ValueError) as err:
-        raise ZuhauseConnectionError("Antwort enthält keine Tokens") from err
+        raise ZuhauseConnectionError("Die Antwort enthält keine Tokens") from err
 
 
 class ZuhauseClient:
-    """Dünne Hülle um die Endpunkte, die die Integration braucht."""
-
     def __init__(
         self,
         session: aiohttp.ClientSession,
@@ -149,10 +142,8 @@ class ZuhauseClient:
         return self._refresh_token
 
     async def _refresh(self, abgelehnt: str | None = None) -> None:
-        """Holt ein neues Zugriffs-Token; nur einer gleichzeitig.
-
-        ``abgelehnt``: das Token, das gerade mit 401 abgewiesen wurde. Hat ein
-        anderer Aufruf inzwischen schon erneuert, wird nicht noch einmal erneuert.
+        """``abgelehnt`` ist das Token, das die Haus-API mit 401 abgelehnt hat. Wenn ein anderer
+        Aufruf das Token schon erneuert hat, erneuert diese Funktion es nicht noch einmal.
         """
         async with self._lock:
             if abgelehnt is not None and self._access_token != abgelehnt:
@@ -168,14 +159,15 @@ class ZuhauseClient:
                 ) as resp:
                     if resp.status in (400, 401):
                         self._access_token = None
-                        raise ZuhauseAuthError("Erneuerungs-Token abgelehnt")
+                        raise ZuhauseAuthError("Die Haus-API akzeptiert das "
+                                               "Erneuerungs-Token nicht")
                     if resp.status != 200:
                         raise ZuhauseConnectionError(f"Erneuerung: HTTP {resp.status}")
                     tokens = _tokens(await resp.json(content_type=None))
             except (aiohttp.ClientError, TimeoutError) as err:
                 raise ZuhauseConnectionError(str(err)) from err
             except ValueError as err:
-                raise ZuhauseConnectionError("Antwort ist kein JSON") from err
+                raise ZuhauseConnectionError("Die Antwort ist kein JSON") from err
             self._access_token = tokens.access_token
             self._expires_at = time.monotonic() + tokens.expires_in
             self._refresh_token = tokens.refresh_token
@@ -210,7 +202,8 @@ class ZuhauseClient:
                         if versuch == 0:
                             await self._refresh(abgelehnt=token)
                             continue
-                        raise ZuhauseAuthError("Zugriffs-Token abgelehnt")
+                        raise ZuhauseAuthError("Die Haus-API akzeptiert das Zugriffs-Token "
+                                               "nicht")
                     if resp.status == 403:
                         raise ZuhausePermissionError(await _detail(resp))
                     if resp.status == 404:
@@ -223,13 +216,11 @@ class ZuhauseClient:
             except (aiohttp.ClientError, TimeoutError) as err:
                 raise ZuhauseConnectionError(str(err)) from err
             except ValueError as err:
-                raise ZuhauseConnectionError("Antwort ist kein JSON") from err
-        raise ZuhauseAuthError("Zugriffs-Token abgelehnt")  # pragma: no cover
-
-    # --- Lesen ----------------------------------------------------------
+                raise ZuhauseConnectionError("Die Antwort ist kein JSON") from err
+        raise ZuhauseAuthError("Das Zugriffs-Token ist nicht gültig")  # pragma: no cover
 
     async def health(self) -> dict[str, Any]:
-        """Lebenszeichen mit Version, ohne Anmeldung."""
+        """Braucht keine Anmeldung."""
         try:
             async with self._session.get(
                 f"{self.url}/healthz", ssl=self._ssl, timeout=REQUEST_TIMEOUT
@@ -240,7 +231,7 @@ class ZuhauseClient:
         except (aiohttp.ClientError, TimeoutError) as err:
             raise ZuhauseConnectionError(str(err)) from err
         except ValueError as err:
-            raise ZuhauseConnectionError("Antwort ist kein JSON") from err
+            raise ZuhauseConnectionError("Die Antwort ist kein JSON") from err
 
     async def me(self) -> dict[str, Any]:
         return await self._request("GET", "/api/v1/me")
@@ -253,8 +244,6 @@ class ZuhauseClient:
 
     async def tips(self) -> list[dict[str, Any]]:
         return await self._request("GET", "/api/v1/admin/tipps")
-
-    # --- Schreiben ------------------------------------------------------
 
     async def set_notice(self, text: str, hours: int | None) -> dict[str, Any]:
         return await self._request(
@@ -272,7 +261,6 @@ class ZuhauseClient:
         )
 
     async def logout(self) -> None:
-        """Beendet die Sitzung; sie verschwindet dann aus „Geräte (Admin)“."""
         try:
             async with self._session.post(
                 f"{self.url}/auth/logout",

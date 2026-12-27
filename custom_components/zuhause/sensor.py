@@ -1,5 +1,3 @@
-"""Sensoren: Ampel, Kategorien, Hinweis, offene Meldungen, Tipps, Version."""
-
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -24,7 +22,7 @@ from .entity import ZuhauseEntity
 
 PARALLEL_UPDATES = 0
 
-# Längere Texte stehen vollständig im Attribut „text“.
+# Das Attribut „text“ enthält den ganzen Text.
 MAX_STATE_LENGTH = 255
 
 
@@ -175,7 +173,7 @@ class ZuhauseSensor(ZuhauseEntity, SensorEntity):
 
 
 class CategorySensor(ZuhauseEntity, SensorEntity):
-    """Ampel einer Kategorie; der Name kommt aus der Konfiguration der Haus-API."""
+    """Der Name kommt aus der Konfiguration der Haus-API."""
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = STATES
@@ -194,7 +192,7 @@ class CategorySensor(ZuhauseEntity, SensorEntity):
 
     @property
     def available(self) -> bool:
-        # Aus der Konfiguration entfernte Kategorien werden unavailable, nicht gelöscht.
+        # Wenn die Kategorie in der Konfiguration fehlt, ist die Entität nicht verfügbar.
         return super().available and self._category is not None
 
     @property

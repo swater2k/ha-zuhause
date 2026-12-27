@@ -1,5 +1,3 @@
-"""DataUpdateCoordinator für die Haus-API."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -28,7 +26,7 @@ def timestamp(value: Any) -> datetime | None:
 
 
 def report_summary(report: dict[str, Any]) -> dict[str, Any]:
-    """Was von einer Meldung in Attributen und Ereignissen steht – ohne Diagnose."""
+    """Enthält keine Diagnosedaten."""
     created = timestamp(report.get("erstellt"))
     return {
         "report_id": report.get("id"),
@@ -88,7 +86,7 @@ class ZuhauseCoordinator(DataUpdateCoordinator[ZuhauseData]):
             try:
                 tips: list[dict[str, Any]] | None = await self.client.tips()
             except ZuhauseNotFoundError:
-                tips = None  # Haus-API vor 0.1.1
+                tips = None  # Die Haus-API vor 0.1.1 hat diesen Endpunkt nicht.
             version = (await self.client.health()).get("version")
         except ZuhauseAuthError as err:
             raise ConfigEntryAuthFailed(
@@ -113,7 +111,7 @@ class ZuhauseCoordinator(DataUpdateCoordinator[ZuhauseData]):
         return data
 
     def _fire_events(self, old: ZuhauseData | None, new: ZuhauseData) -> None:
-        """Neue und erledigte Meldungen als Ereignisse; beim Start nicht."""
+        """Der erste Abruf löst keine Ereignisse aus."""
         if old is None:
             return
         for report_id in new.open_reports.keys() - old.open_reports.keys():
